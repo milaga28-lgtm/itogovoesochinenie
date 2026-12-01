@@ -3,7 +3,8 @@ const fs=require('fs'),path=require('path');
 // Запуск из корня репозитория: node build/assemble.js [папка_со_скачанными_текстами]
 const OUT=path.join(__dirname,'..');const SRC=path.join(__dirname,'src');const RAWDIR=process.argv[2]||null;
 const old=require(SRC+'/old.json');
-const extra=[...require('./works_extra1.js'),...require('./works_extra2.js')];
+const E3=require('./works_extra3.js');
+const extra=[...require('./works_extra1.js'),...require('./works_extra2.js'),...E3.cards];
 const sources=require(SRC+'/sources.json');
 const theses=require(SRC+'/theses.json');
 const ok=require(SRC+'/oklist.json');
@@ -19,6 +20,7 @@ const slug=t=>norm(t).split('').map(c=>TR[c]!==undefined?TR[c]:c).join('').repla
 let WORKS=deemo(old.WORKS);
 const byId={};WORKS.forEach(w=>byId[w.id]=w);
 extra.forEach(w=>{if(byId[w.id])Object.assign(byId[w.id],w);else{WORKS.push(w);byId[w.id]=w}});
+Object.entries(E3.addArgs).forEach(([id,L])=>{const w=byId[id];if(w){w.arg=w.arg||[];L.forEach(x=>{if(!w.arg.some(y=>y.q===x.q))w.arg.push(x)})}});
 const ALIAS={'кукла акимыч':'kukla','левша':'levsha','старуха изергиль':'izergil','песня про купца калашникова':'kalash','легенда о данко':'izergil','олеся':'olesya','рассказ олеся':'olesya','новеллапоследний лист':'list','мертвые души':null};
 const byTitle={};WORKS.forEach(w=>byTitle[norm(w.t)]=w.id);
 Object.entries(ALIAS).forEach(([k,v])=>{if(v)byTitle[k]=v});
